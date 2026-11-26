@@ -57,9 +57,9 @@ function render() {
 
   const pos = Math.max(b, 0), shows = Math.floor(pos / SHOW), rem = pos % SHOW;
   $("fill").style.width = loaded ? (rem / SHOW * 100) + "%" : "0";
-  $("meterText").textContent = !loaded ? "Loading…"
-    : shows === 0 ? `${SHOW - rem} more for a show`
-    : `${shows} ${shows === 1 ? "show" : "shows"} saved · ${rem} toward the next`;
+  $("meterText").textContent = !loaded ? "Loading…" : shows === 0 ? "Next show" : "Toward another show";
+  $("meterCount").textContent = loaded ? `${rem} / ${SHOW}` : "";
+  renderShows(loaded ? shows : 0);
 
   document.querySelectorAll(".b[data-delta]").forEach((btn) => {
     const d = Number(btn.dataset.delta);
@@ -93,6 +93,44 @@ function renderHistory(loaded) {
     li.append(a, w, who);
     list.append(li);
   }
+}
+
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffeaa6" d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" stroke="#ffeaa6" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+function renderShows(n) {
+  const el = $("shows");
+  if (!n) { el.replaceChildren(); return; }
+  el.innerHTML = STAR.repeat(Math.min(n, 5));
+  const t = document.createElement("span");
+  t.textContent = `${n > 5 ? "×" + n + " · " : ""}${n} ${n === 1 ? "show" : "shows"} saved`;
+  el.append(t);
+}
+
+function burst() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const host = document.querySelector(".bal");
+  const colors = ["#ffc9dd", "#b9f0d5", "#ffeaa6", "#d7cbff", "#c0e4ff", "#ffd3ba"];
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement("span");
+    s.className = "spark";
+    const ang = (Math.PI * 2 * i) / 10 + Math.random() * .4;
+    const dist = 70 + Math.random() * 50;
+    s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+    s.style.setProperty("--dy", Math.sin(ang) * dist * .7 + "px");
+    s.style.background = colors[i % colors.length];
+    host.append(s);
+    setTimeout(() => s.remove(), 800);
+  }
+}
+
+function setMe(name) {
+  const chip = $("meChip");
+  chip.replaceChildren();
+  if (!name) return;
+  const dot = document.createElement("span");
+  dot.className = "dot";
+  dot.style.background = ["#ffc9dd", "#c0e4ff", "#b9f0d5", "#ffeaa6"][colorIdx(me && me.uid)];
+  dot.textContent = name.charAt(0).toUpperCase();
+  chip.append(dot, document.createTextNode(name));
 }
 
 function colorIdx(id) {
@@ -143,6 +181,7 @@ function give(delta) {
   if (delta < 0 && b + delta < 0) return;
   if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
   lastMine = addEvent(delta, delta > 0 ? "give" : "spend");
+  if (delta > 0) burst();
   toast(`${delta > 0 ? "Gave " + delta : "Spent " + Math.abs(delta)} · now ${b + delta}`, true);
 }
 
@@ -242,7 +281,7 @@ function startData() {
   unsubs.push(onSnapshot(collection(db, "people"), (snap) => {
     names = {};
     snap.docs.forEach((d) => { const n = d.data().name; if (typeof n === "string") names[d.id] = n; });
-    $("meChip").textContent = names[me.uid] || "";
+    setMe(names[me.uid] || "");
     render();
   }, () => {}));
 }
@@ -274,5 +313,5 @@ onAuthStateChanged(auth, (user) => {
   $("signin").hidden = !!user;
   $("main").hidden = !user;
   if (user) startData();
-  else { stopData(); $("meChip").textContent = ""; }
+  else { stopData(); setMe(""); }
 });

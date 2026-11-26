@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Flex Points</title>
 <meta name="description" content="Harper's flex points, shared between Jane's and Ben's phones.">
-<meta name="theme-color" content="#fffafd">
+<meta name="theme-color" content="#15121e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Flex Points">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -20,9 +20,12 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="hello">
-    <h1>Harper's Flex Points</h1>
-    <span class="chip" id="meChip"></span>
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">Harper's</span>
+      <h1>Flex Points</h1>
+    </div>
+    <span class="me" id="meChip"></span>
   </header>
 
   <!-- Sign-in (shown until signed in) -->
@@ -51,9 +54,10 @@
     <section class="bal" aria-live="polite">
       <div class="n wait" id="num">·</div>
       <div class="u" id="unit">flex points</div>
-      <div class="meter">
+      <div class="next">
+        <div class="next-head"><span id="meterText">Loading…</span><b id="meterCount"></b></div>
         <div class="track"><div class="fill" id="fill"></div></div>
-        <p id="meterText">Loading…</p>
+        <div class="shows" id="shows"></div>
       </div>
       <p class="notice" id="notice" hidden></p>
     </section>
@@ -82,13 +86,13 @@
     </section>
 
     <div class="adjust">
-      <button class="link" id="adjustToggle" type="button" hidden>Set balance</button>
+      <button class="ghost" id="adjustToggle" type="button" hidden>Set balance</button>
       <form id="adjustForm" class="adjust" hidden>
         <input id="adjustInput" type="number" inputmode="numeric" min="0" step="1" aria-label="New balance">
         <button class="save" type="submit">Save</button>
-        <button class="link" type="button" id="adjustCancel">Cancel</button>
+        <button class="ghost" type="button" id="adjustCancel">Cancel</button>
       </form>
-      <button class="link" id="signOut" type="button">Sign out</button>
+      <button class="ghost" id="signOut" type="button">Sign out</button>
     </div>
   </div>
 </div>

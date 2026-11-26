@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flex Points</title>
+<meta name="description" content="Harper's flex points, shared between Jane's and Ben's phones.">
+<meta name="theme-color" content="#fffafd">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Flex Points">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="hello">
+    <h1>Harper's Flex Points</h1>
+    <span class="chip" id="meChip"></span>
+  </header>
+
+  <!-- Sign-in (shown until signed in) -->
+  <section class="card signin" id="signin" hidden>
+    <h2>Sign in</h2>
+    <p class="hint">Use the email and password set up for you in Firebase. You only do this once on each phone.</p>
+    <form id="signinForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <label for="myName">Your first name</label>
+      <input id="myName" type="text" autocomplete="given-name" placeholder="Jane or Ben" required>
+      <button class="save" type="submit" id="signinBtn">Sign in</button>
+      <p class="error" id="signinError" hidden></p>
+    </form>
+  </section>
+
+  <!-- Setup needed (shown when firebase-config.js has not been filled in) -->
+  <section class="card" id="setup" hidden>
+    <h2>Almost ready</h2>
+    <p class="hint">This app still needs its Firebase settings. Paste the Firebase config into <b>firebase-config.js</b> in the GitHub repository.</p>
+  </section>
+
+  <div id="main" hidden>
+    <section class="bal" aria-live="polite">
+      <div class="n wait" id="num">·</div>
+      <div class="u" id="unit">flex points</div>
+      <div class="meter">
+        <div class="track"><div class="fill" id="fill"></div></div>
+        <p id="meterText">Loading…</p>
+      </div>
+      <p class="notice" id="notice" hidden></p>
+    </section>
+
+    <section>
+      <p class="lbl">Give points</p>
+      <div class="row">
+        <button class="b g1" type="button" data-delta="1" disabled>+1<small>point</small></button>
+        <button class="b g2" type="button" data-delta="2" disabled>+2<small>points</small></button>
+        <button class="b g3" type="button" data-delta="5" disabled>+5<small>points</small></button>
+      </div>
+    </section>
+
+    <section>
+      <p class="lbl">Spend points</p>
+      <div class="row">
+        <button class="b s1" type="button" data-delta="-5" disabled>−5<small>extra book</small></button>
+        <button class="b s2" type="button" data-delta="-10" disabled>−10<small>drawing</small></button>
+        <button class="b s3" type="button" data-delta="-20" disabled>−20<small>1 show</small></button>
+      </div>
+    </section>
+
+    <section>
+      <p class="lbl">Recent</p>
+      <ul class="hist" id="hist"><li class="empty">Loading…</li></ul>
+    </section>
+
+    <div class="adjust">
+      <button class="link" id="adjustToggle" type="button" hidden>Set balance</button>
+      <form id="adjustForm" class="adjust" hidden>
+        <input id="adjustInput" type="number" inputmode="numeric" min="0" step="1" aria-label="New balance">
+        <button class="save" type="submit">Save</button>
+        <button class="link" type="button" id="adjustCancel">Cancel</button>
+      </form>
+      <button class="link" id="signOut" type="button">Sign out</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status">
+  <span id="toastText"></span>
+  <button type="button" id="undo">Undo</button>
+</div>
+
+<script type="module" src="app.js"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+</script>
+</body>
+</html>

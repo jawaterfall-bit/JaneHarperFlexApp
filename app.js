@@ -95,7 +95,7 @@ function renderHistory(loaded) {
   }
 }
 
-const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffeaa6" d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" stroke="#ffeaa6" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 function renderShows(n) {
   const el = $("shows");
   if (!n) { el.replaceChildren(); return; }

@@ -20,9 +20,41 @@
   --display: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
   --body: "Nunito", -apple-system, "SF Pro Text", system-ui, sans-serif;
 
+  --star: #ffeaa6;
+  --num-grad: linear-gradient(135deg, #ffd3e4 0%, #d7cbff 55%, #c0e4ff 100%);
+  --shadow: 0 20px 40px -24px rgba(0, 0, 0, .7);
+  --glow-1: rgba(255, 159, 196, .22);
+  --glow-2: rgba(195, 178, 255, .20);
+  --glow-3: rgba(143, 230, 188, .10);
+  --band: rgba(21, 18, 30, .88);
+  --track: rgba(255, 255, 255, .08);
+
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   color-scheme: dark;
+}
+
+/* Light theme: same pastels on a soft blush ground, darker ink for text. */
+:root[data-theme="light"] {
+  --bg: #fff7fb;
+  --surface: #ffffff;
+  --surface-2: #f7f1fc;
+  --line: rgba(61, 52, 86, .10);
+  --text: #2b2340;
+  --muted: #655c7f;
+  --faint: #9a91b3;
+  --pink-hi: #c2457a;
+  --mint-hi: #237a52;
+  --lilac-hi: #6a54c9;
+  --star: #a8760a;
+  --num-grad: linear-gradient(135deg, #e0679b 0%, #7a5fe0 55%, #3f8fd6 100%);
+  --shadow: 0 2px 0 rgba(61, 52, 86, .05), 0 18px 34px -22px rgba(106, 84, 201, .45);
+  --glow-1: rgba(255, 159, 196, .30);
+  --glow-2: rgba(195, 178, 255, .30);
+  --glow-3: rgba(143, 230, 188, .22);
+  --band: linear-gradient(90deg, #7a63d6, #c2629a);
+  --track: rgba(106, 84, 201, .12);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -48,10 +80,21 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60% 40% at 10% 0%, rgba(255, 159, 196, .22), transparent 70%),
-    radial-gradient(55% 35% at 100% 12%, rgba(195, 178, 255, .20), transparent 70%),
-    radial-gradient(70% 45% at 50% 100%, rgba(143, 230, 188, .10), transparent 70%),
+    radial-gradient(60% 40% at 10% 0%, var(--glow-1), transparent 70%),
+    radial-gradient(55% 35% at 100% 12%, var(--glow-2), transparent 70%),
+    radial-gradient(70% 45% at 50% 100%, var(--glow-3), transparent 70%),
     var(--bg);
+}
+/* Band behind the iPhone clock and battery, so they stay readable while scrolling */
+body::after {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--safe-t);
+  background: var(--band);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  z-index: 50;
+  pointer-events: none;
 }
 
 .wrap {
@@ -79,6 +122,21 @@ body::before {
   font-weight: 800; font-size: 14px; color: var(--text);
 }
 .me:empty { display: none; }
+.actions { display: flex; align-items: center; gap: 8px; }
+.mode {
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--line); color: var(--text);
+  box-shadow: var(--shadow);
+  transition: transform .15s ease;
+}
+.mode:active { transform: scale(.92) rotate(-12deg); }
+.mode:focus-visible { outline: 3px solid var(--lilac-hi); outline-offset: 2px; }
+.mode svg { width: 20px; height: 20px; }
+.mode .sun { display: none; }
+:root[data-theme="light"] .mode .sun { display: block; }
+:root[data-theme="light"] .mode .moon { display: none; }
 .me .dot {
   width: 28px; height: 28px; border-radius: 50%;
   display: grid; place-items: center;
@@ -90,7 +148,7 @@ body::before {
   background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0)) , var(--surface);
   border: 1px solid var(--line);
   border-radius: 30px;
-  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, .7);
+  box-shadow: var(--shadow);
 }
 
 /* Sign-in */
@@ -116,7 +174,7 @@ body::before {
   font-size: clamp(96px, 32vw, 128px); line-height: .95; letter-spacing: -.03em;
   font-variant-numeric: tabular-nums;
   display: inline-block;
-  background: linear-gradient(135deg, #ffd3e4 0%, #d7cbff 55%, #c0e4ff 100%);
+  background: var(--num-grad);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   transition: transform .2s cubic-bezier(.3, 1.6, .5, 1);
 }
@@ -129,14 +187,14 @@ body::before {
 .next-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
 .next-head span { font-size: 15px; font-weight: 800; color: var(--text); }
 .next-head b { font-size: 15px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
-.track { position: relative; height: 14px; border-radius: 999px; background: rgba(255, 255, 255, .08); }
+.track { position: relative; height: 14px; border-radius: 999px; background: var(--track); }
 .fill {
   position: absolute; inset: 0 auto 0 0; width: 0; min-width: 14px; border-radius: 999px;
   background: linear-gradient(90deg, var(--pink-hi), var(--lilac-hi));
   box-shadow: 0 0 16px rgba(255, 159, 196, .45);
   transition: width .35s cubic-bezier(.3, 1.2, .5, 1);
 }
-.shows { display: flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 15px; font-weight: 800; color: var(--butter); }
+.shows { display: flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 15px; font-weight: 800; color: var(--star); }
 .shows:empty { display: none; }
 .shows svg { width: 20px; height: 20px; flex: none; }
 .notice {
@@ -198,6 +256,8 @@ body::before {
 .who:empty { display: none; }
 .who::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c, var(--lilac)); }
 .c0 { --c: var(--pink); } .c1 { --c: var(--sky); } .c2 { --c: var(--mint); } .c3 { --c: var(--butter); }
+:root[data-theme="light"] .c0 { --c: #f58bb5; } :root[data-theme="light"] .c1 { --c: #7cc0f2; }
+:root[data-theme="light"] .c2 { --c: #6fd3a3; } :root[data-theme="light"] .c3 { --c: #f2c94c; }
 .hist .empty { display: block; padding: 22px 20px; color: var(--muted); text-align: center; font-weight: 700; }
 .hist .empty::before { display: none; }
 
@@ -231,7 +291,7 @@ body::before {
   background: rgba(43, 37, 61, .92);
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, .1);
-  color: var(--text);
+  color: #f7f2ff;
   border-radius: 999px; padding: 8px 8px 8px 20px;
   display: flex; align-items: center; gap: 14px;
   font-size: 16px; font-weight: 800; white-space: nowrap; max-width: calc(100vw - 32px);

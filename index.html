@@ -17,6 +17,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>
+  // Apply the saved theme (or the phone's setting) before the page paints.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("flex-theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -25,7 +34,13 @@
       <span class="eyebrow">Harper's</span>
       <h1>Flex Points</h1>
     </div>
-    <span class="me" id="meChip"></span>
+    <div class="actions">
+      <button class="mode" id="themeToggle" type="button" aria-label="Switch light or dark mode">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4 14.6A8.5 8.5 0 0 1 9.4 3.6a8.5 8.5 0 1 0 11 11z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+      </button>
+      <span class="me" id="meChip"></span>
+    </div>
   </header>
 
   <!-- Sign-in (shown until signed in) -->
@@ -104,6 +119,22 @@
 
 <script type="module" src="app.js"></script>
 <script>
+  (function () {
+    var root = document.documentElement, btn = document.getElementById("themeToggle");
+    var meta = document.querySelector('meta[name="theme-color"]');
+    function sync() {
+      var light = root.getAttribute("data-theme") === "light";
+      meta.setAttribute("content", light ? "#fff7fb" : "#15121e");
+      btn.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+    }
+    sync();
+    btn.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("flex-theme", next); } catch (e) {}
+      sync();
+    });
+  })();
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
